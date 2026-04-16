@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bitradex - Inteligência em Investimentos</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --brand-dark: #020817;
+            --brand-primary: #1e40af;
+            --brand-accent: #fbbf24;
+            --brand-surface: #ffffff;
+        }
+
+        body {
+            background-color: #f1f5f9;
+            scroll-behavior: smooth;
+            font-family: 'Inter', sans-serif;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 1rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05);
+            border: 1px solid #e2e8f0;
+        }
+
+        .tab-btn {
+            transition: all 0.3s;
+            border-bottom: 3px solid transparent;
+        }
+
+        .tab-active {
+            border-bottom-color: var(--brand-primary);
+            color: var(--brand-primary);
+            background-color: rgba(30, 64, 175, 0.05);
+        }
+
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        .gradient-bg {
+            background: linear-gradient(135deg, #020817 0%, #0f172a 100%);
+        }
+
+        .hero-glow {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            background: radial-gradient(circle at 50% 50%, rgba(30, 64, 175, 0.15) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .logo-symbol {
+            background: linear-gradient(135deg, #1e40af 0%, #1e3a8a 100%);
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(30, 64, 175, 0.4);
+        }
+    </style>
+</head>
+<body>
+    <!-- Barra de Navegação -->
+    <nav class="bg-white border-b border-slate-200 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-20 items-center">
+                <div class="flex items-center gap-3">
+                    <div class="logo-symbol">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M13 2L3 14H12L11 22L21 10H12L13 2Z" fill="white" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </div>
+                    <div class="flex flex-col leading-none">
+                        <span class="text-xl font-black text-slate-900 tracking-tighter">BITRADEX</span>
+                        <span class="text-[9px] font-bold text-blue-800 tracking-[0.2em] uppercase">Simulador de Ganhos Bitradex</span>
+                    </div>
+                </div>
+
+                <div class="hidden md:flex space-x-8 text-sm font-bold text-slate-600">
+                    <a href="#inicio" class="hover:text-blue-800 transition">Início</a>
+                    <a href="#simulador" class="hover:text-blue-800 transition">Simulador</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Secção Hero -->
+    <section id="inicio" class="gradient-bg text-white pt-24 pb-32 px-4 relative overflow-hidden">
+        <div class="hero-glow"></div>
+        <div class="max-w-4xl mx-auto text-center relative z-20">
+            <div class="inline-flex items-center gap-2 bg-blue-500/10 text-blue-300 text-[10px] font-black px-6 py-2 rounded-full uppercase tracking-widest mb-8 border border-blue-500/20">
+                Tecnologia de Alta Performance
+            </div>
+            <h1 class="text-5xl md:text-7xl font-black mb-8 leading-tight">
+                A Inteligência que transforma seu <span class="text-amber-400">Capital</span>.
+            </h1>
+            <p class="text-slate-400 text-lg md:text-2xl mb-12 leading-relaxed max-w-2xl mx-auto">
+                Simule sua rentabilidade com taxas progressivas e descubra o poder dos juros compostos calculados sobre seus ganhos.
+            </p>
+            <div class="flex flex-col sm:flex-row justify-center gap-6">
+                <a href="#simulador" class="bg-blue-700 hover:bg-blue-800 text-white font-bold py-5 px-12 rounded-xl transition shadow-xl shadow-blue-900/40 text-center text-lg">Começar Simulação</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Simulador -->
+    <section id="simulador" class="py-24 px-4">
+        <div class="max-w-7xl mx-auto">
+            <header class="mb-16 text-center">
+                <h2 class="text-3xl font-black text-slate-900 uppercase tracking-tight">Centro de Projeção Bitradex</h2>
+                <div class="w-20 h-1 bg-amber-400 mx-auto mt-4 rounded-full"></div>
+            </header>
+
+            <!-- Abas -->
+            <div class="flex overflow-x-auto border-b border-slate-200 mb-10 no-scrollbar bg-white rounded-t-2xl shadow-sm">
+                <button onclick="switchTab('DIARIO')" id="tabDIARIO" class="tab-btn px-8 py-5 font-black text-slate-500 whitespace-nowrap tab-active text-xs uppercase tracking-widest">IA DAILY</button>
+                <button onclick="switchTab('360D')" id="tab360D" class="tab-btn px-8 py-5 font-black text-slate-500 whitespace-nowrap text-xs uppercase tracking-widest">IA 360D</button>
+                <button onclick="switchTab('180D')" id="tab180D" class="tab-btn px-8 py-5 font-black text-slate-500 whitespace-nowrap text-xs uppercase tracking-widest">IA 180D</button>
+                <button onclick="switchTab('90D')" id="tab90D" class="tab-btn px-8 py-5 font-black text-slate-500 whitespace-nowrap text-xs uppercase tracking-widest">IA 90D</button>
+                <button onclick="switchTab('30D')" id="tab30D" class="tab-btn px-8 py-5 font-black text-slate-500 whitespace-nowrap text-xs uppercase tracking-widest">IA 30D</button>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <!-- Painel de Controle -->
+                <div class="card p-8 lg:col-span-1 bg-white">
+                    <div id="typeHeader" class="mb-8 p-6 rounded-2xl bg-slate-900 text-white">
+                        <h2 id="currentTypeName" class="text-xl font-black text-amber-400 uppercase">IA DAILY</h2>
+                        <p id="currentTypeDesc" class="text-xs text-slate-400 mt-2 font-medium">Progressão semanal de rendimento.</p>
+                    </div>
+
+                    <div class="space-y-8">
+                        <div>
+                            <label class="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-3">Aporte Inicial (R$)</label>
+                            <input type="number" id="investAmount" value="1000" step="100" class="block w-full rounded-xl border-slate-200 bg-slate-50 p-4 outline-none focus:ring-2 focus:ring-blue-800 text-xl font-black text-slate-900">
+                        </div>
+
+                        <div>
+                            <label class="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-3">Densidade do Extrato</label>
+                            <select id="viewDensity" onchange="processCalculation()" class="block w-full rounded-xl border-slate-200 bg-slate-50 p-4 outline-none focus:ring-2 focus:ring-blue-800 font-bold text-slate-700">
+                                <option value="1">Diário</option>
+                                <option value="7">Semanal</option>
+                                <option value="15" selected>Quinzenal</option>
+                                <option value="30">Mensal</option>
+                            </select>
+                        </div>
+                        
+                        <div class="p-6 bg-slate-50 border border-slate-100 rounded-2xl space-y-4 shadow-inner">
+                            <div class="flex justify-between items-center">
+                                <span class="text-slate-400 text-[10px] font-black uppercase">Taxa Atual (Hoje):</span>
+                                <span id="labelDailyRate" class="font-black text-blue-900 text-lg">0.10%</span>
+                            </div>
+                            <div class="flex justify-between items-center pt-3 border-t border-slate-200">
+                                <span class="text-slate-400 text-[10px] font-black uppercase">Juros s/ Lucro:</span>
+                                <span id="labelBonusRate" class="font-black text-emerald-600">0.00%</span>
+                            </div>
+                            <div class="flex justify-between items-center pt-3 border-t border-slate-200">
+                                <span class="text-slate-400 text-[10px] font-black uppercase">Custódia:</span>
+                                <span id="labelCondition" class="font-black text-blue-900 uppercase text-[10px]">Livre</span>
+                            </div>
+                        </div>
+
+                        <button onclick="processCalculation()" class="w-full bg-blue-800 text-white font-black py-5 rounded-xl hover:bg-blue-900 shadow-xl shadow-blue-900/20 transition-all hover:-translate-y-1 uppercase tracking-widest text-xs">
+                            Recalcular Performance
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Resultados em Destaque -->
+                <div class="lg:col-span-2 space-y-8">
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                        <div class="card p-8 bg-slate-900 text-white border-none md:col-span-2 relative overflow-hidden group">
+                            <div class="relative z-10">
+                                <span class="text-[10px] font-black text-amber-400 uppercase tracking-widest">Saldo ao Fim do Período</span>
+                                <p id="resTotal" class="text-4xl font-black mt-2 tracking-tighter">R$ 0,00</p>
+                                <div class="mt-4 flex items-center gap-2">
+                                    <div class="h-1 w-12 bg-amber-400 rounded-full"></div>
+                                    <span class="text-[10px] text-slate-400 font-bold">Capital + Lucros Acumulados</span>
+                                </div>
+                            </div>
+                            <div class="absolute right-[-10px] top-[-10px] text-8xl opacity-5 transition-transform group-hover:scale-110">₿</div>
+                        </div>
+                        
+                        <div class="card p-6 border-b-4 border-emerald-500 flex flex-col justify-center items-center text-center">
+                            <span class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Lucro Líquido</span>
+                            <p id="resProfit" class="text-2xl font-black text-emerald-600 mt-2">R$ 0,00</p>
+                        </div>
+
+                        <div class="card p-6 border-b-4 border-amber-400 bg-amber-50/20 flex flex-col justify-center items-center text-center">
+                            <span class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Rendimento Total</span>
+                            <p id="resPercent" class="text-2xl font-black text-amber-600 mt-2">+0%</p>
+                            <p id="resCapitalPct" class="text-[10px] font-black text-slate-400 mt-1 uppercase">Sobre o Aporte</p>
+                        </div>
+                    </div>
+
+                    <div class="card p-8 h-[450px] flex flex-col">
+                        <div class="flex justify-between items-center mb-6">
+                            <h3 class="font-black text-slate-900 uppercase text-[10px] tracking-widest">Evolução de Patrimônio</h3>
+                        </div>
+                        <div class="flex-1 min-h-0">
+                            <canvas id="mainChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tabela de Projeção -->
+            <div class="card mt-12 overflow-hidden shadow-xl shadow-slate-200/50">
+                <div class="p-8 border-b bg-slate-50 flex flex-col md:flex-row justify-between items-center gap-4">
+                    <div>
+                        <h3 class="text-lg font-black text-slate-900 uppercase tracking-tight">Extrato Detalhado de Performance</h3>
+                        <p class="text-[10px] text-slate-400 font-bold uppercase mt-1">Simulação com taxas semanais conforme tabela de mercado</p>
+                    </div>
+                    <span id="tableInfo" class="text-[10px] font-black text-blue-800 bg-blue-100/50 px-4 py-2 rounded-full border border-blue-200 uppercase"></span>
+                </div>
+                <div class="overflow-x-auto max-h-[500px]">
+                    <table class="w-full text-left">
+                        <thead class="bg-white border-b sticky top-0 z-10">
+                            <tr>
+                                <th class="px-8 py-5 text-[10px] font-black text-slate-400 uppercase tracking-widest">Período</th>
+                                <th class="px-8 py-5 text-[10px] font-black text-slate-400 uppercase tracking-widest">Ganhos Diários</th>
+                                <th class="px-8 py-5 text-[10px] font-black text-slate-400 uppercase tracking-widest">Juros sobre Juros</th>
+                                <th class="px-8 py-5 text-[10px] font-black text-slate-400 uppercase tracking-widest">Lucro Acumulado</th>
+                                <th class="px-8 py-5 text-[10px] font-black text-slate-400 uppercase tracking-widest">Saldo Final</th>
+                            </tr>
+                        </thead>
+                        <tbody id="evolutionTable" class="divide-y divide-slate-100"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Rodapé -->
+    <footer class="bg-slate-950 text-slate-500 py-24 px-4 border-t border-slate-900">
+        <div class="max-w-7xl mx-auto">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-16 mb-16">
+                <div class="col-span-1 md:col-span-2">
+                    <div class="flex items-center gap-3 mb-8">
+                        <div class="logo-symbol">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M13 2L3 14H12L11 22L21 10H12L13 2Z" fill="white" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </div>
+                        <span class="text-2xl font-black text-white tracking-tighter">BITRADEX</span>
+                    </div>
+                    <p class="max-w-sm text-slate-400 text-sm leading-relaxed">
+                        Análise avançada para decisões de capital inteligente com taxas dinâmicas de IA.
+                    </p>
+                </div>
+                <div>
+                    <h4 class="text-white font-black uppercase text-xs tracking-widest mb-8">Acesso Rápido</h4>
+                    <ul class="space-y-4 text-sm font-bold uppercase text-[10px] tracking-wider">
+                        <li><a href="#inicio" class="hover:text-amber-400 transition">Home</a></li>
+                        <li><a href="#simulador" class="hover:text-amber-400 transition">Calculadora</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <div class="bg-white/5 p-6 rounded-2xl border border-white/10">
+                        <p class="text-[10px] text-amber-400 font-black uppercase mb-3">Nota Importante</p>
+                        <p class="text-[11px] leading-relaxed text-slate-400 font-medium">Simulações baseadas em progressão de mercado.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="pt-12 border-t border-white/10 text-center">
+                <div class="max-w-2xl mx-auto">
+                    <p class="text-[11px] font-bold text-slate-500 uppercase tracking-widest leading-relaxed">
+                        Aviso Legal: Este site não é oficial da corretora Bitradex. Esta é uma página de auxílio para cálculos afins de ter noção de ganhos, fornecendo uma base informativa e independente sobre juros compostos.
+                    </p>
+                    <p class="text-[10px] text-slate-600 mt-4 italic">
+                        Resultados projetados não são promessa de ganhos garantidos.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        let currentType = 'DIARIO';
+        let chartInstance = null;
+
+        // Configuração conforme imagem enviada (IA DAILY progressivo)
+        const PROGRESSIVE_RATES = [
+            { week: 1, daily: 0.10 },
+            { week: 2, daily: 0.13 },
+            { week: 3, daily: 0.16 },
+            { week: 4, daily: 0.19 },
+            { week: 5, daily: 0.22 },
+            { week: 6, daily: 0.25 } // 6ª semana e acima
+        ];
+
+        const CONFIGS = {
+            'DIARIO': { name: 'IA DAILY', desc: 'Progressão semanal de 0.1% a 0.25%.', days: 360, condition: 'Livre', bonusOnInterest: 0, progressive: true },
+            '360D': { name: 'IA 360D', desc: 'Aceleração fixa e rendimento sobre lucro.', dailyRate: 0.5, days: 360, condition: '360 Dias', bonusOnInterest: 0.2, progressive: false },
+            '180D': { name: 'IA 180D', desc: 'Equilíbrio entre tempo e rendimento.', dailyRate: 0.4, days: 180, condition: '180 Dias', bonusOnInterest: 0.2, progressive: false },
+            '90D': { name: 'IA 90D', desc: 'Portfólio de curto/médio prazo.', dailyRate: 0.35, days: 90, condition: '90 Dias', bonusOnInterest: 0.2, progressive: false },
+            '30D': { name: 'IA 30D', desc: 'Ciclo rápido de rentabilidade.', dailyRate: 0.3, days: 30, condition: '30 Dias', bonusOnInterest: 0.2, progressive: false }
+        };
+
+        function formatCurrency(v) { return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(v); }
+
+        function getDailyRate(day, config) {
+            if (!config.progressive) return config.dailyRate;
+            
+            const week = Math.ceil(day / 7);
+            const rateObj = PROGRESSIVE_RATES.find(r => r.week === week) || PROGRESSIVE_RATES[PROGRESSIVE_RATES.length - 1];
+            return rateObj.daily;
+        }
+
+        function switchTab(type) {
+            currentType = type;
+            const config = CONFIGS[type];
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('tab-active'));
+            document.getElementById(`tab${type}`).classList.add('tab-active');
+            document.getElementById('currentTypeName').innerText = config.name;
+            document.getElementById('currentTypeDesc').innerText = config.desc;
+            
+            // Se for progressivo, mostra o inicial, senão o fixo
+            const displayRate = config.progressive ? PROGRESSIVE_RATES[0].daily : config.dailyRate;
+            document.getElementById('labelDailyRate').innerText = `${displayRate.toFixed(2)}%`;
+            document.getElementById('labelBonusRate').innerText = `${config.bonusOnInterest.toFixed(2)}%`;
+            document.getElementById('labelCondition').innerText = config.condition;
+            processCalculation();
+        }
+
+        function processCalculation() {
+            const config = CONFIGS[currentType];
+            const initial = parseFloat(document.getElementById('investAmount').value) || 0;
+            const density = parseInt(document.getElementById('viewDensity').value) || 15; 
+            let currentTotal = initial, accumulatedInterest = 0;
+            let labels = [], dataPointsTotal = [], tableHTML = '';
+
+            for (let d = 0; d <= config.days; d++) {
+                let dailyProfit = 0, bonusProfit = 0;
+                
+                if (d > 0) {
+                    const currentDailyRate = getDailyRate(d, config);
+                    
+                    // Rendimento diário FIXO sobre o aporte inicial
+                    dailyProfit = initial * (currentDailyRate / 100);
+                    
+                    // Juros sobre Juros: incide apenas sobre o lucro dos dias anteriores (accumulatedInterest)
+                    bonusProfit = accumulatedInterest * (config.bonusOnInterest / 100);
+                    
+                    // Atualiza o lucro total acumulado
+                    accumulatedInterest += (dailyProfit + bonusProfit);
+                    
+                    // Saldo Final = Aporte + Lucros
+                    currentTotal = initial + accumulatedInterest;
+                }
+                
+                const chartStep = Math.max(1, Math.floor(config.days / 40));
+                if (d % chartStep === 0 || d === config.days) {
+                    labels.push(d === 0 ? 'Início' : `D${d}`);
+                    dataPointsTotal.push(currentTotal.toFixed(2));
+                }
+
+                if (d === 0 || d % density === 0 || d === config.days) {
+                    const rowClass = d === config.days ? 'bg-blue-50 font-black' : '';
+                    const currentDailyRate = d === 0 ? 0 : getDailyRate(d, config);
+                    
+                    tableHTML += `
+                        <tr class="${rowClass} hover:bg-slate-50 transition text-xs">
+                            <td class="px-8 py-4 font-black text-slate-800">
+                                ${d === 0 ? 'DEPÓSITO' : 'DIA ' + d}
+                                ${config.progressive && d > 0 ? `<br><span class="text-[8px] text-blue-500 uppercase">Taxa: ${currentDailyRate.toFixed(2)}%</span>` : ''}
+                            </td>
+                            <td class="px-8 py-4 text-slate-600 font-bold">${d === 0 ? '-' : formatCurrency(dailyProfit)}</td>
+                            <td class="px-8 py-4 text-amber-600 font-black">${d === 0 ? '-' : '+ ' + formatCurrency(bonusProfit)}</td>
+                            <td class="px-8 py-4 text-blue-900 font-black">${formatCurrency(accumulatedInterest)}</td>
+                            <td class="px-8 py-4 font-black text-slate-900">${formatCurrency(currentTotal)}</td>
+                        </tr>
+                    `;
+                }
+            }
+
+            const profitPct = initial > 0 ? ((currentTotal / initial - 1) * 100).toFixed(0) : 0;
+            
+            document.getElementById('resTotal').innerText = formatCurrency(currentTotal);
+            document.getElementById('resProfit').innerText = formatCurrency(accumulatedInterest);
+            document.getElementById('resPercent').innerText = `+${profitPct}%`;
+            
+            document.getElementById('evolutionTable').innerHTML = tableHTML;
+            document.getElementById('tableInfo').innerText = `Visualização: ${density} em ${density} dias`;
+            updateChart(labels, dataPointsTotal);
+        }
+
+        function updateChart(labels, totalData) {
+            const ctx = document.getElementById('mainChart').getContext('2d');
+            if (chartInstance) chartInstance.destroy();
+            
+            const gradient = ctx.createLinearGradient(0, 0, 0, 400);
+            gradient.addColorStop(0, 'rgba(30, 64, 175, 0.15)');
+            gradient.addColorStop(1, 'rgba(30, 64, 175, 0)');
+
+            chartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels,
+                    datasets: [{
+                        label: 'Saldo',
+                        data: totalData,
+                        borderColor: '#1e3a8a',
+                        backgroundColor: gradient,
+                        fill: true,
+                        tension: 0.3,
+                        pointRadius: 0,
+                        pointHoverRadius: 6,
+                        borderWidth: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: { 
+                        y: { 
+                            grid: { color: '#f1f5f9' },
+                            ticks: { font: { size: 10, weight: 'bold' }, callback: (v) => 'R$' + v.toLocaleString() }
+                        },
+                        x: { 
+                            grid: { display: false }, 
+                            ticks: { font: { size: 9, weight: 'black' } } 
+                        }
+                    }
+                }
+            });
+        }
+
+        window.onload = () => switchTab('DIARIO');
+    </script>
+</body>
+</html>
